@@ -1,0 +1,26 @@
+# =============================================================================
+#  sdkconfig.defaults — AKA Chess
+# -----------------------------------------------------------------------------
+#  Le fichier `sdkconfig` fourni a cote est celui d'AKArt, repris TEL QUEL :
+#  meme carte, meme LCD, meme PSRAM octale. Le regenerer de zero ferait perdre
+#  des reglages materiels specifiques a la AKA (mode OCT de la PSRAM, broche
+#  d'horloge, bus i80 de l'ecran...). Ce fichier-ci ne sert que de garde-fou :
+#  il rappelle les options SANS LESQUELLES le jeu ne demarre pas.
+# =============================================================================
+
+CONFIG_IDF_TARGET="esp32s3"
+
+# PSRAM obligatoire : la table de transposition du moteur d'echecs y loge
+# (768 Ko). Sans PSRAM le jeu tourne quand meme, mais nettement plus faiblement.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+
+# Le framebuffer (320x240x2 = 150 Ko) reste en SRAM : un seul buffer, pas de
+# double buffering -> tout est redessine a chaque image, puis graphics_present().
+CONFIG_ZERO_BUFFER_PSRAM=y
+
+# Carte SD montee en FAT : sauvegardes et captures d'ecran (/sdcard/AKACHESS/).
+# ATTENTION : noms de fichiers en 8.3 imperativement (CFG.DAT, GAME.DAT,
+# SHOT0000.BMP). Un nom long est accepte a l'ecriture puis introuvable ensuite.
+CONFIG_FATFS_LFN_HEAP=y
